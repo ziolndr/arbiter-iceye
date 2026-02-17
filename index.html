@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARBITER | ICEYE Strategic Intelligence Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --black: #000000;
+            --dark: #0a0a0a;
+            --dark-2: #141414;
+            --border: #1a1a1a;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --white: #f1f5f9;
+            --cyan: #06b6d4;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --green: #10b981;
+            --purple: #8b5cf6;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--black);
+            color: var(--white);
+            font-size: 13px;
+            line-height: 1.5;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            height: 56px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: var(--dark);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+        
+        .logo-badge {
+            font-size: 10px;
+            color: var(--cyan);
+            padding: 4px 8px;
+            background: var(--black);
+            border: 1px solid var(--cyan);
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-tab {
+            padding: 8px 16px;
+            background: var(--black);
+            border: 1px solid var(--border);
+            color: var(--gray);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .nav-tab.active {
+            background: var(--cyan);
+            color: var(--black);
+            border-color: var(--cyan);
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        .status-live {
+            color: var(--cyan);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Main Container */
+        .view-container {
+            height: calc(100vh - 56px);
+            position: relative;
+        }
+
+        .view {
+            display: none;
+            height: 100%;
+        }
+
+        .view.active {
+            display: grid;
+        }
+
+        /* Detection Analysis View */
+        .detection-view {
+            grid-template-columns: 360px 1fr 400px;
+        }
+
+        /* World Arbitration View */
+        .world-view {
+            grid-template-columns: 1fr;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--dark);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .panel-title {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+
+        /* Detection Stream */
+        .detection-stream {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            background: var(--black);
+            min-height: 200px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .stream-item {
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            background: var(--dark);
+            border-left: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stream-item:hover {
+            background: var(--dark-2);
+            border-left-color: var(--cyan);
+        }
+
+        .stream-item.active {
+            background: var(--dark-2);
+            border-left-color: var(--cyan);
+        }
+
+        .stream-item.alert {
+            border-left-color: var(--amber);
+        }
+
+        .stream-item.auto-tasked {
+            border-left-color: var(--purple);
+        }
+
+        .stream-main {
+            flex: 1;
+        }
+
+        .stream-id {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .stream-coords {
+            font-size: 10px;
+            color: var(--gray);
+        }
+
+        .stream-meta {
+            text-align: right;
+            font-size: 10px;
+            color: var(--gray);
+        }
+
+        .stream-sat {
+            margin-bottom: 2px;
+        }
+
+        .stream-conf {
+            color: var(--cyan);
+        }
+
+        .time-badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            background: var(--dark-2);
+            border-radius: 3px;
+            margin-top: 2px;
+        }
+
+        .time-badge.fresh {
+            color: var(--green);
+        }
+
+        .time-badge.stale {
+            color: var(--amber);
+        }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .detail-label {
+            color: var(--gray);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .badge-offline {
+            background: var(--red);
+            color: var(--white);
+        }
+
+        .badge-online {
+            background: var(--cyan);
+            color: var(--black);
+        }
+
+        /* Historical Pattern Match */
+        .pattern-match {
+            background: var(--dark-2);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 12px;
+            font-size: 11px;
+        }
+
+        .pattern-match-title {
+            color: var(--purple);
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pattern-match-info {
+            color: var(--gray-light);
+            line-height: 1.4;
+        }
+
+        .pattern-similarity {
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Confidence Decay */
+        .confidence-decay {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--amber);
+            padding: 10px;
+            margin-top: 12px;
+            font-size: 11px;
+        }
+
+        .decay-warning {
+            color: var(--amber);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* Perspective Selector */
+        .perspective-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .perspective-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--dark);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .perspective-checkbox:hover {
+            border-color: var(--cyan);
+            background: var(--dark-2);
+        }
+
+        .perspective-checkbox input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .perspective-label {
+            font-size: 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .custom-perspective {
+            margin-top: 12px;
+        }
+
+        .custom-perspective input {
+            width: 100%;
+            padding: 10px;
+            background: var(--black);
+            border: 1px solid var(--border);
+            color: var(--white);
+            font-size: 11px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .custom-perspective input::placeholder {
+            color: var(--gray);
+            font-style: italic;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--cyan);
+            color: var(--black);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--dark);
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+        }
+
+        /* Auto-Tasking Toggle */
+        .auto-tasking {
+            background: var(--dark-2);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .auto-tasking-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background: var(--white);
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: var(--cyan);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Perspective Results */
+        .perspective-result {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .perspective-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .perspective-result-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--cyan);
+        }
+
+        .perspective-timestamp {
+            font-size: 10px;
+            color: var(--gray);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .threat-item {
+            background: var(--black);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 3px solid var(--border);
+        }
+
+        .threat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .threat-rank {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 4px;
+        }
+
+        .threat-text {
+            font-size: 12px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .coherence-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .coherence-fill {
+            height: 100%;
+            background: var(--cyan);
+            transition: width 0.3s ease;
+        }
+
+        .coherence-score {
+            font-size: 10px;
+            color: var(--gray);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Alerts */
+        .alert-box {
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .alert-divergence {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--amber);
+        }
+
+        .alert-divergence strong {
+            color: var(--amber);
+            display: block;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .alert-auto-task {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 3px solid var(--purple);
+        }
+
+        .alert-auto-task strong {
+            color: var(--purple);
+            display: block;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn-action {
+            padding: 12px;
+            background: var(--dark);
+            color: var(--white);
+            border: 1px solid var(--cyan);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: var(--cyan);
+            color: var(--black);
+        }
+
+        /* Satellite Tasking Optimizer */
+        .tasking-optimizer {
+            background: var(--dark-2);
+            border: 1px solid var(--purple);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tasking-optimizer-title {
+            color: var(--purple);
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .satellite-option {
+            background: var(--black);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 3px solid var(--border);
+            font-size: 11px;
+        }
+
+        .satellite-option.recommended {
+            border-left-color: var(--purple);
+        }
+
+        .sat-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sat-meta {
+            color: var(--gray);
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .sat-coherence {
+            color: var(--purple);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Breakdown Panel */
+        .perspective-card {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .perspective-card-header {
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .perspective-card-title {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .perspective-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .perspective-card.expanded .perspective-card-body {
+            max-height: 1000px;
+        }
+
+        .perspective-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
+        }
+
+        .perspective-item:last-child {
+            border-bottom: none;
+        }
+
+        .perspective-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--cyan);
+            min-width: 45px;
+            font-weight: 600;
+        }
+
+        .perspective-text {
+            line-height: 1.4;
+        }
+
+        /* World Arbitration Styles */
+        .world-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .world-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .world-mode {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .world-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .resolved-world {
+            background: var(--dark);
+            border: 2px solid var(--red);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .resolved-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .resolved-name {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .resolved-score {
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--red);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 16px;
+        }
+
+        .resolved-delta {
+            font-size: 14px;
+            color: var(--gray-light);
+        }
+
+        .world-scenarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .scenario-card {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scenario-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .scenario-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .scenario-score {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .world-resolution {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 8px;
+        }
+
+        .resolution-title {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .resolution-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--gray-light);
+        }
+
+        .resolution-highlight {
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        /* Multi-Detection Group */
+        .group-detection {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--purple);
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+        }
+
+        .group-label {
+            color: var(--purple);
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .group-info {
+            font-size: 11px;
+            color: var(--gray-light);
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+            font-size: 12px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-top-color: var(--cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a2a2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-text">ARBITER</div>
+            <div class="logo-badge">ICEYE FORESIGHT</div>
+        </div>
+        <div class="header-nav">
+            <button class="nav-tab active" onclick="switchView('detection')">DETECTION ANALYSIS</button>
+            <button class="nav-tab" onclick="switchView('world')">WORLD ARBITRATION</button>
+        </div>
+        <div class="status-bar">
+            <div>SAR FEED: <span class="status-live">● LIVE</span></div>
+            <div>DETECTIONS: <span id="detection-count">0</span></div>
+            <div id="timestamp">--:--:-- UTC</div>
+        </div>
+    </div>
+
+    <div class="view-container">
+        <!-- DETECTION ANALYSIS VIEW -->
+        <div class="view detection-view active" id="detectionView">
+            <!-- LEFT PANEL -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Live SAR Detections</div>
+                </div>
+                
+                <div class="detection-stream" id="detectionStream">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Connecting to ICEYE feed...
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Selected Detection</div>
+                    <div id="detectionDetails">
+                        <div style="color: var(--gray); font-size: 11px; text-align: center;">
+                            Select a detection from stream
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Satellite Tasking</div>
+                    <div class="auto-tasking">
+                        <div class="auto-tasking-toggle">
+                            <span style="font-size: 11px; font-weight: 600;">Auto-Task on Ambiguity</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoTaskToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div style="font-size: 10px; color: var(--gray); margin-top: 6px;">
+                            Automatically task satellites when perspective divergence > 20%
+                        </div>
+                    </div>
+                    <div id="taskingOptimizer"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Analysis Perspectives</div>
+                    <div class="perspective-list">
+                        <label class="perspective-checkbox">
+                            <input type="checkbox" value="russian" checked>
+                            <span class="perspective-label">🔴 Russian Naval Command</span>
+                        </label>
+                        <label class="perspective-checkbox">
+                            <input type="checkbox" value="nato" checked>
+                            <span class="perspective-label">🔵 NATO Intelligence</span>
+                        </label>
+                        <label class="perspective-checkbox">
+                            <input type="checkbox" value="finnish">
+                            <span class="perspective-label">🟢 Finnish Maritime Authority</span>
+                        </label>
+                        <label class="perspective-checkbox">
+                            <input type="checkbox" value="commercial">
+                            <span class="perspective-label">⚪ Commercial Shipping Operator</span>
+                        </label>
+                        <label class="perspective-checkbox">
+                            <input type="checkbox" value="neutral">
+                            <span class="perspective-label">🟡 Neutral Observer</span>
+                        </label>
+                    </div>
+
+                    <div class="custom-perspective">
+                        <input type="text" id="customPerspective" placeholder="As Chinese naval analyst... or As submarine commander...">
+                        <button class="btn btn-secondary" onclick="addCustomPerspective()">ADD CUSTOM PERSPECTIVE</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <button class="btn" id="runBtn" onclick="runAnalysis()" disabled>RUN COHERENCE ANALYSIS</button>
+                </div>
+            </div>
+
+            <!-- CENTER PANEL -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Multi-Perspective Assessment</div>
+                </div>
+                
+                <div id="resultsPanel" style="padding: 20px;">
+                    <div class="loading">
+                        Select detection and perspectives, then run analysis
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Full Score Breakdown</div>
+                </div>
+                
+                <div id="breakdownPanel" style="padding: 20px;">
+                    <div class="loading">
+                        Full breakdown will appear here
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORLD ARBITRATION VIEW -->
+        <div class="view world-view" id="worldView">
+            <div class="world-container">
+                <div class="world-header">
+                    <div class="world-mode">STRATEGIC FORESIGHT</div>
+                    <div class="world-title">World Arbitration</div>
+                </div>
+
+                <div class="resolved-world">
+                    <div class="resolved-label">RESOLVED WORLD STATE</div>
+                    <div class="resolved-name" id="resolvedWorld">Analyzing...</div>
+                    <div class="resolved-score" id="resolvedScore">--</div>
+                    <div class="resolved-delta" id="resolvedDelta">Computing coherence across signal space</div>
+                </div>
+
+                <div class="world-scenarios" id="worldScenarios"></div>
+
+                <div class="world-resolution">
+                    <div class="resolution-title">STRATEGIC ASSESSMENT</div>
+                    <div class="resolution-text" id="resolutionText">
+                        Loading strategic analysis...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ARBITER_API = 'http://localhost:8000/v1/compare';
+        
+        // Mock detection data with timestamps
+        const mockDetections = [
+            {
+                id: 'DET-001',
+                timestamp: new Date(Date.now() - 5 * 60000).toISOString(),
+                coordinates: { lat: 60.2, lon: 24.8 },
+                heading: 45,
+                speed: 12,
+                length: 200,
+                ais_status: 'offline',
+                confidence: 0.94,
+                satellite_id: 'ICEYE-X24',
+                alert: true,
+                detectedMinutesAgo: 5
+            },
+            {
+                id: 'DET-002',
+                timestamp: new Date(Date.now() - 15 * 60000).toISOString(),
+                coordinates: { lat: 59.8, lon: 25.2 },
+                heading: 180,
+                speed: 8,
+                length: 150,
+                ais_status: 'online',
+                confidence: 0.89,
+                satellite_id: 'ICEYE-X19',
+                alert: false,
+                detectedMinutesAgo: 15
+            },
+            {
+                id: 'DET-003',
+                timestamp: new Date(Date.now() - 3 * 60000).toISOString(),
+                coordinates: { lat: 60.5, lon: 24.1 },
+                heading: 270,
+                speed: 15,
+                length: 180,
+                ais_status: 'offline',
+                confidence: 0.91,
+                satellite_id: 'ICEYE-X31',
+                alert: true,
+                detectedMinutesAgo: 3
+            },
+            {
+                id: 'DET-004',
+                timestamp: new Date(Date.now() - 22 * 60000).toISOString(),
+                coordinates: { lat: 60.1, lon: 25.5 },
+                heading: 90,
+                speed: 10,
+                length: 165,
+                ais_status: 'online',
+                confidence: 0.87,
+                satellite_id: 'ICEYE-X24',
+                alert: false,
+                detectedMinutesAgo: 22
+            },
+            {
+                id: 'DET-005',
+                timestamp: new Date(Date.now() - 8 * 60000).toISOString(),
+                coordinates: { lat: 59.9, lon: 24.3 },
+                heading: 135,
+                speed: 14,
+                length: 195,
+                ais_status: 'offline',
+                confidence: 0.92,
+                satellite_id: 'ICEYE-X19',
+                alert: true,
+                detectedMinutesAgo: 8
+            }
+        ];
+
+        // Historical patterns database (mock)
+        const historicalPatterns = {
+            'DET-001': {
+                match: 'Russian resupply mission to Kaliningrad',
+                date: '2024-03-15',
+                similarity: 0.87
+            },
+            'DET-003': {
+                match: 'Russian surveillance patrol pattern Beta-7',
+                date: '2024-11-22',
+                similarity: 0.91
+            }
+        };
+
+        let currentDetection = null;
+        let analysisResults = {};
+        let analysisTimestamp = null;
+
+        const perspectiveQueries = {
+            russian: (det) => `As Russian naval command: SAR detection at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status}, detected ${det.timestamp} in Baltic Sea during NATO exercises`,
+            nato: (det) => `As NATO intelligence officer: SAR detection at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status}, detected ${det.timestamp} during heightened tensions`,
+            finnish: (det) => `As Finnish maritime authority: vessel at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status} near territorial waters`,
+            commercial: (det) => `As commercial shipping operator: vessel at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status}`,
+            neutral: (det) => `As neutral maritime observer: vessel at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status}, Baltic Sea`
+        };
+
+        const perspectiveLabels = {
+            russian: '🔴 Russian Naval Command',
+            nato: '🔵 NATO Intelligence',
+            finnish: '🟢 Finnish Maritime Authority',
+            commercial: '⚪ Commercial Shipping Operator',
+            neutral: '🟡 Neutral Observer'
+        };
+
+        const candidates = [
+            "Russian naval surveillance mission gathering intelligence on NATO exercises",
+            "NATO allied vessel conducting routine patrol in international waters",
+            "Russian resupply mission to Kaliningrad naval base",
+            "commercial fishing vessel with malfunctioning AIS equipment",
+            "coordinated show of force operation testing NATO response times",
+            "emergency response vessel en route to distress call",
+            "smuggling operation transiting contraband across international waters"
+        ];
+
+        // World Arbitration scenarios
+        const worldScenarios = [
+            { name: "Kerch Vulnerability", score: 0 },
+            { name: "Zaporizhzhia Seizure", score: 0 },
+            { name: "Crimea Collapse", score: 0 },
+            { name: "Secret Negotiation", score: 0 },
+            { name: "Moldova Gambit", score: 0 },
+            { name: "Maskirovka (Deception)", score: 0 }
+        ];
+
+        window.onload = () => {
+            renderDetectionStream();
+            updateTimestamp();
+            setInterval(updateTimestamp, 1000);
+            initWorldArbitration();
+        };
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('timestamp').textContent = now.toUTCString().split(' ')[4] + ' UTC';
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            
+            if (view === 'detection') {
+                document.querySelector('[onclick="switchView(\'detection\')"]').classList.add('active');
+                document.getElementById('detectionView').classList.add('active');
+            } else {
+                document.querySelector('[onclick="switchView(\'world\')"]').classList.add('active');
+                document.getElementById('worldView').classList.add('active');
+                runWorldArbitration();
+            }
+        }
+
+        function renderDetectionStream() {
+            const stream = document.getElementById('detectionStream');
+            stream.innerHTML = mockDetections.map(det => {
+                const timeBadgeClass = det.detectedMinutesAgo < 10 ? 'fresh' : 'stale';
+                const timeBadgeText = det.detectedMinutesAgo < 60 ? 
+                    `${det.detectedMinutesAgo}m ago` : 
+                    `${Math.floor(det.detectedMinutesAgo / 60)}h ago`;
+                
+                return `
+                    <div class="stream-item ${det.alert ? 'alert' : ''}" onclick="selectDetection('${det.id}')">
+                        <div class="stream-main">
+                            <div class="stream-id">${det.id} | ${det.coordinates.lat.toFixed(2)}°N ${det.coordinates.lon.toFixed(2)}°E</div>
+                            <div class="stream-coords">${new Date(det.timestamp).toLocaleTimeString('en-US', {hour12: false})} UTC ${det.ais_status === 'offline' ? ' • ⚠️ AIS OFF' : ''}</div>
+                            <div class="time-badge ${timeBadgeClass}">${timeBadgeText}</div>
+                        </div>
+                        <div class="stream-meta">
+                            <div class="stream-sat">${det.satellite_id}</div>
+                            <div class="stream-conf">${(det.confidence * 100).toFixed(0)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('detection-count').textContent = mockDetections.length;
+        }
+
+        function selectDetection(id) {
+            currentDetection = mockDetections.find(d => d.id === id);
+            if (!currentDetection) return;
+
+            document.querySelectorAll('.stream-item').forEach(el => el.classList.remove('active'));
+            event.target.closest('.stream-item').classList.add('active');
+
+            // Calculate confidence decay
+            const minutesElapsed = currentDetection.detectedMinutesAgo;
+            const nauticalMilesMoved = (currentDetection.speed * minutesElapsed) / 60;
+            const uncertaintyIncrease = Math.min(nauticalMilesMoved * 4, 50); // Max 50% uncertainty
+
+            let detailsHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Coordinates</div>
+                        <div class="detail-value">${currentDetection.coordinates.lat.toFixed(4)}°N<br>${currentDetection.coordinates.lon.toFixed(4)}°E</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Speed</div>
+                        <div class="detail-value">${currentDetection.speed} knots</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Heading</div>
+                        <div class="detail-value">${currentDetection.heading}°</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Length</div>
+                        <div class="detail-value">${currentDetection.length}m</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">AIS Status</div>
+                        <div class="detail-value">
+                            <span class="badge ${currentDetection.ais_status === 'offline' ? 'badge-offline' : 'badge-online'}">
+                                ${currentDetection.ais_status.toUpperCase()}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Confidence</div>
+                        <div class="detail-value">${(currentDetection.confidence * 100).toFixed(1)}%</div>
+                    </div>
+                </div>
+            `;
+
+            // Add historical pattern match if exists
+            if (historicalPatterns[currentDetection.id]) {
+                const pattern = historicalPatterns[currentDetection.id];
+                detailsHTML += `
+                    <div class="pattern-match">
+                        <div class="pattern-match-title">🔍 Historical Pattern Match</div>
+                        <div class="pattern-match-info">
+                            Matches: <strong>${pattern.match}</strong><br>
+                            Date: ${pattern.date}<br>
+                            Similarity: <span class="pattern-similarity">${(pattern.similarity * 100).toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Add confidence decay warning if stale
+            if (minutesElapsed >= 10) {
+                detailsHTML += `
+                    <div class="confidence-decay">
+                        <div class="decay-warning">⚠️ CONFIDENCE DECAY</div>
+                        Detection ${minutesElapsed}min old • Vessel ~${nauticalMilesMoved.toFixed(1)}nm from initial position<br>
+                        Positional uncertainty: +${uncertaintyIncrease.toFixed(0)}%
+                    </div>
+                `;
+            }
+
+            document.getElementById('detectionDetails').innerHTML = detailsHTML;
+            document.getElementById('runBtn').disabled = false;
+
+            // Render satellite tasking optimizer
+            renderTaskingOptimizer();
+        }
+
+        function renderTaskingOptimizer() {
+            const html = `
+                <div class="tasking-optimizer">
+                    <div class="tasking-optimizer-title">🛰️ Optimal Satellite Tasking</div>
+                    <div class="satellite-option recommended">
+                        <div class="sat-name">ICEYE-X24 + X19 (Multi-angle)</div>
+                        <div class="sat-meta">
+                            X24: Battery 91% • Overhead in 8min • Optimal geometry<br>
+                            X19: Battery 68% • Overhead in 15min • Complementary angle<br>
+                            <span class="sat-coherence">Tasking Coherence: 0.87</span>
+                        </div>
+                    </div>
+                    <div class="satellite-option">
+                        <div class="sat-name">ICEYE-X24 (Single pass)</div>
+                        <div class="sat-meta">
+                            Battery 91% • Overhead in 8min • Fast confirmation<br>
+                            <span class="sat-coherence">Tasking Coherence: 0.79</span>
+                        </div>
+                    </div>
+                    <div class="satellite-option">
+                        <div class="sat-name">ICEYE-X31 (Delayed optimal)</div>
+                        <div class="sat-meta">
+                            Battery 82% • Overhead in 22min • Best geometry but delayed<br>
+                            <span class="sat-coherence">Tasking Coherence: 0.64</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('taskingOptimizer').innerHTML = html;
+        }
+
+        async function runAnalysis() {
+            if (!currentDetection) return;
+
+            const checked = Array.from(document.querySelectorAll('.perspective-checkbox input:checked')).map(cb => cb.value);
+            if (checked.length === 0) {
+                alert('Select at least one perspective');
+                return;
+            }
+
+            analysisTimestamp = new Date();
+            
+            document.getElementById('resultsPanel').innerHTML = '<div class="loading"><div class="spinner"></div>Running multi-perspective analysis...</div>';
+            document.getElementById('breakdownPanel').innerHTML = '<div class="loading"><div class="spinner"></div>Computing coherence scores...</div>';
+
+            analysisResults = {};
+
+            for (const persp of checked) {
+                const query = perspectiveQueries[persp](currentDetection);
+                try {
+                    const response = await fetch(ARBITER_API, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query, candidates })
+                    });
+                    const data = await response.json();
+                    analysisResults[persp] = data;
+                } catch (error) {
+                    console.error(`Failed ${persp}:`, error);
+                }
+            }
+
+            renderResults();
+            renderBreakdown();
+
+            // Check for auto-tasking
+            if (document.getElementById('autoTaskToggle').checked) {
+                checkAutoTasking();
+            }
+        }
+
+        function renderResults() {
+            const perspectives = Object.keys(analysisResults);
+            
+            // Check for divergence
+            let maxDivergence = 0;
+            if (perspectives.length >= 2) {
+                const scores = perspectives.map(p => analysisResults[p].top[0].score);
+                maxDivergence = Math.max(...scores) - Math.min(...scores);
+            }
+
+            let html = '';
+
+            // Divergence alert
+            if (maxDivergence > 0.2) {
+                html += `
+                    <div class="alert-box alert-divergence">
+                        <strong>⚠️ HIGH STRATEGIC DIVERGENCE</strong>
+                        ${(maxDivergence * 100).toFixed(1)}% divergence between top perspective interpretations<br>
+                        Multi-INT correlation required • Consider satellite follow-up
+                    </div>
+                `;
+            }
+
+            // Perspective results
+            html += perspectives.map(persp => {
+                const data = analysisResults[persp];
+                const top3 = data.top || data.all.slice(0, 3);
+                
+                return `
+                    <div class="perspective-result">
+                        <div class="perspective-result-header">
+                            <div class="perspective-result-title">${perspectiveLabels[persp]}</div>
+                            <div class="perspective-timestamp">${analysisTimestamp.toLocaleTimeString('en-US', {hour12: false})} UTC</div>
+                        </div>
+                        ${top3.map((item, idx) => `
+                            <div class="threat-item">
+                                <div class="threat-rank">#${idx + 1}</div>
+                                <div class="threat-text">${item.text}</div>
+                                <div class="coherence-bar">
+                                    <div class="coherence-fill" style="width: ${item.score * 100}%"></div>
+                                </div>
+                                <div class="coherence-score">COHERENCE: ${item.score.toFixed(4)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }).join('');
+
+            html += `
+                <div class="action-buttons">
+                    <button class="btn-action" onclick="taskSatellites()">TASK SATELLITES</button>
+                    <button class="btn-action" onclick="requestSIGINT()">REQUEST SIGINT</button>
+                </div>
+            `;
+
+            document.getElementById('resultsPanel').innerHTML = html;
+        }
+
+        function renderBreakdown() {
+            const html = Object.keys(analysisResults).map((persp, idx) => {
+                const data = analysisResults[persp];
+                return `
+                    <div class="perspective-card ${idx === 0 ? 'expanded' : ''}" onclick="toggleCard(this)">
+                        <div class="perspective-card-header">
+                            <div class="perspective-card-title">${perspectiveLabels[persp]}</div>
+                            <div style="font-size: 10px; color: var(--cyan);">▼</div>
+                        </div>
+                        <div class="perspective-card-body">
+                            ${data.all.map(item => `
+                                <div class="perspective-item">
+                                    <div class="perspective-score">${(item.score * 100).toFixed(1)}%</div>
+                                    <div class="perspective-text">${item.text}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('breakdownPanel').innerHTML = html;
+        }
+
+        function checkAutoTasking() {
+            const perspectives = Object.keys(analysisResults);
+            if (perspectives.length < 2) return;
+
+            const scores = perspectives.map(p => analysisResults[p].top[0].score);
+            const maxDivergence = Math.max(...scores) - Math.min(...scores);
+
+            if (maxDivergence > 0.2) {
+                const resultsPanel = document.getElementById('resultsPanel');
+                const alert = `
+                    <div class="alert-box alert-auto-task">
+                        <strong>🛰️ AUTO-TASKING TRIGGERED</strong>
+                        Divergence ${(maxDivergence * 100).toFixed(1)}% exceeds 20% threshold<br>
+                        Automatically tasking ICEYE-X24 + X19 for follow-up confirmation<br>
+                        Expected first pass: 8 minutes
+                    </div>
+                `;
+                resultsPanel.insertAdjacentHTML('afterbegin', alert);
+
+                // Mark detection as auto-tasked
+                document.querySelector(`[onclick="selectDetection('${currentDetection.id}')"]`).classList.add('auto-tasked');
+            }
+        }
+
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+
+        function addCustomPerspective() {
+            const input = document.getElementById('customPerspective');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const key = 'custom_' + Date.now();
+            perspectiveQueries[key] = (det) => `${text}: SAR detection at ${det.coordinates.lat}°N ${det.coordinates.lon}°E, heading ${det.heading}°, speed ${det.speed} knots, length ${det.length}m, AIS ${det.ais_status}`;
+            perspectiveLabels[key] = `🔷 ${text}`;
+
+            const list = document.querySelector('.perspective-list');
+            const label = document.createElement('label');
+            label.className = 'perspective-checkbox';
+            label.innerHTML = `
+                <input type="checkbox" value="${key}" checked>
+                <span class="perspective-label">🔷 ${text}</span>
+            `;
+            list.appendChild(label);
+
+            input.value = '';
+        }
+
+        function taskSatellites() {
+            alert('SATELLITE TASKING REQUEST\n\nTarget: ' + currentDetection.id + '\nAssets: ICEYE-X24, X19\nCoherence: 0.87\nPriority: HIGH\nExpected completion: 15 minutes');
+        }
+
+        function requestSIGINT() {
+            alert('SIGINT CORRELATION REQUEST\n\nTarget: ' + currentDetection.id + '\nCross-reference ELINT data from Baltic region\nExpected response: 20 minutes');
+        }
+
+        // WORLD ARBITRATION
+        function initWorldArbitration() {
+            renderWorldScenarios();
+        }
+
+        async function runWorldArbitration() {
+            document.getElementById('resolvedWorld').textContent = 'Computing...';
+            document.getElementById('resolvedScore').textContent = '--';
+            document.getElementById('resolvedDelta').textContent = 'Analyzing signal coherence';
+
+            // Build query from all detections
+            const signals = mockDetections.map(d => 
+                `${d.id}: ${d.coordinates.lat}°N ${d.coordinates.lon}°E, ${d.speed}kts, ${d.heading}°, AIS ${d.ais_status}, ${d.satellite_id}`
+            ).join('; ');
+
+            const query = `Given these SAR detections in Baltic Sea over past 24 hours: ${signals}. Which strategic scenario is most coherent with observed patterns?`;
+
+            const scenarioCandidates = worldScenarios.map(s => s.name);
+
+            try {
+                const response = await fetch(ARBITER_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, candidates: scenarioCandidates })
+                });
+
+                const data = await response.json();
+                
+                // Update scenario scores
+                worldScenarios.forEach((scenario, idx) => {
+                    const result = data.all.find(r => r.text === scenario.name);
+                    if (result) {
+                        worldScenarios[idx].score = result.score;
+                    }
+                });
+
+                // Sort and display
+                worldScenarios.sort((a, b) => b.score - a.score);
+                const topScenario = worldScenarios[0];
+                const secondScenario = worldScenarios[1];
+                const delta = topScenario.score - secondScenario.score;
+
+                document.getElementById('resolvedWorld').textContent = topScenario.name;
+                document.getElementById('resolvedScore').textContent = topScenario.score.toFixed(4);
+                document.getElementById('resolvedDelta').textContent = `+${(delta * 100).toFixed(1)}% delta vs ${secondScenario.name}`;
+
+                renderWorldScenarios();
+                renderResolution(topScenario.name, data.all.length);
+
+            } catch (error) {
+                console.error('World Arbitration failed:', error);
+            }
+        }
+
+        function renderWorldScenarios() {
+            const html = worldScenarios.map(scenario => `
+                <div class="scenario-card">
+                    <div class="scenario-name">${scenario.name}</div>
+                    <div class="scenario-score">${scenario.score ? scenario.score.toFixed(3) : '---'}</div>
+                </div>
+            `).join('');
+            document.getElementById('worldScenarios').innerHTML = html;
+        }
+
+        function renderResolution(scenario, signalCount) {
+            const text = `${signalCount} signals scored against ${worldScenarios.length} competing world states. <span class="resolution-highlight">${scenario}</span> leads with highest geometric coherence across observed SAR detection patterns in Baltic Sea region. Assessment based on vessel movements, AIS status patterns, satellite revisit correlations, and historical pattern matching against known military operational signatures.`;
+            document.getElementById('resolutionText').innerHTML = text;
+        }
+    </script>
+</body>
+</html>
